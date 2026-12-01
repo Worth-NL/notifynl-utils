@@ -3,7 +3,7 @@
 ## 102.0.6
 
 * Raised dependency floors to clear Trivy findings: pypdf `>=6.21.4` (CVE-2026-119203 to CVE-2026-119209) and
-  dnspython `>=2.9.2` (CVE-2026-128089). mistune stays at 3.3.3: 3.3.4 breaks the link parsing patches in
+  dnspython `>=2.9.2` (CVE-2026-128089), opentelemetry-api `>=1.45.2` (CVE-2026-126360). mistune stays at 3.3.3: 3.3.4 breaks the link parsing patches in
   `markdown.py`.
 
 ## 102.0.5
