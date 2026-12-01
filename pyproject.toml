@@ -32,7 +32,7 @@ dependencies = [
     "mistune==3.3.3",  # CVE-2026-49851/59922/59925/59928 (fixed 3.3.0) + CVE-2026-76098 (fixed 3.3.3)
     "ordered-set>=4.1.0",
     "phonenumbers>=9.0.9",
-    "pypdf>=6.21.2",
+    "pypdf>=6.21.4",
     "python-dateutil>=2.9.0",
     "python-json-logger>=3.3.0",
     "pyyaml>=6.0.2",
@@ -47,7 +47,7 @@ dependencies = [
     # vulnerability patches for transitive deps (flask, gunicorn[eventlet], requests)
     "certifi>=2026.10.18",
     "click>=8.3.3",
-    "dnspython>=2.9.0",
+    "dnspython>=2.9.2",
     "eventlet>=0.40.3",
     "urllib3>=2.8.0",
     "werkzeug>=3.1.9",
