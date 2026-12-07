@@ -142,6 +142,67 @@
   docstring already says it provides no confidentiality: signed values are
   recoverable by anyone via bare base64 decoding, no secret key needed).
 
+## 135.1.0
+
+* Add function `semconv.oneshot_gauge_next_observations_consumer` to generate a callback function that will consume, deduplicate and return the contents of a `deque[Observation]` when called. Intended for use as an `ObservableGauge`'s callback function.
+
+## 135.0.3
+
+* Bumps `ruff` to version `0.17.4` which may introduce new linter errors
+
+## 135.0.2
+
+* Fixes handling of addresses featuring a UK country appearing on a line before the postcode
+
+## 135.0.1
+
+* Removes the temporary `exclude-newer-package` from `uv.toml` added in 134.1.1. Consuming apps are free to specify their own `exclude-newer-package` directive in `uv-overrides.toml` again.
+
+## 135.0.0
+
+* `template.Template` (and subclasses) have a new method `placeholder_is_only_used_conditionally()`
+* `template.Template` (and subclasses) have a new property `placeholder_instances`
+* `template.get_placeholders` now returns `tuple[Placeholder, ...]`, rather than an `InsensitiveSet[str]` (breaking change in theory but isn’t used by any of the apps)
+
+## 134.1.2
+
+* Fix rendering of email addresses with hyphenated domains in text message previews
+
+## 134.1.1
+
+* Temporarily adds an `exclude-newer-package` directive to `uv.toml` to allow a newer version of `certifi`. This will break apps which specify their own `exclude-newer-package` directive in `uv-overrides.toml`. Consuming apps should either:
+  - remove their own `exclude-newer-package` directive
+  - wait until 31 October 2026 and remove the `exclude-newer-package` from this repo’s `uv.toml`
+
+## 134.1.0
+
+* Turn gunicorn eventlet worker subclasses into async-generic mixins in the `gunicorn.greenlet` module, introduce gevent variants under the `gunicorn.gevent` module.
+
+## 134.0.0
+
+* Renames `notifications_utils.eventlet` to `notifications_utils.greenlet`. Therein, renames:
+  * `EventletTimeoutMiddleware` to `RequestHandlingTimeoutMiddleware` and makes it work with gevent
+  * `EventletTimeout` to `RequestHandlingTimeout`
+  * `HardEventletTimeout` to `HardRequestHandlingTimeout`
+  * `SoftEventletTimeout` to `SoftRequestHandlingTimeout`
+* Renames flask config variables:
+  * `NOTIFY_EVENTLET_STATS` to `NOTIFY_GREENLET_STATS`
+  * `NOTIFY_EVENTLET_STATS_VERBOSE_THRESHOLD_SECONDS` to `NOTIFY_GREENLET_STATS_VERBOSE_THRESHOLD_SECONDS`
+
+## 133.1.0
+
+* `NotifyTask` now automatically (re-)applies the same `MessageGroupId` to retries. A `MessageGroupId` argument manually specified to the retry call will still take priority over this value, and `ENABLE_SQS_MESSAGE_GROUP_IDS` will still prevent it from being sent to SQS.
+* When `MessageGroupId` is purged from a task dispatch, we also make sure we purge the `notify_message_group_id` header.
+
+## 133.0.0
+
+* `SerialisedModel` now supports some union types, for example before: `created_by_id: str`, after: `created_by_id: str | None`
+* `SerialisedModel.coerce_value_to_type` is now a regular method, not a class method, and has a different signature – any subclasses will need to change their implementation
+
+## 132.2.1
+
+* Only puts the SMS sender ID on its own line when the message contains right-to-left characters
+
 ## 132.2.0
 
 * Add `block_ofcom_protected_blocks` as attribute to RecipientCSV to use in phone number validation

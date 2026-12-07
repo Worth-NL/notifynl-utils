@@ -16,8 +16,10 @@ from notifications_utils.template import HTMLEmailTemplate, PlainTextEmailTempla
     (
         (
             notify_email_markdown,
-            '<a style="word-wrap: break-word; color: #1D70B8;" '
-            'href="https://example.com/d/abc?key=xyz&amp;template_version=1">your file</a>',
+            (
+                '<a style="word-wrap: break-word; color: #1D70B8;" '
+                'href="https://example.com/d/abc?key=xyz&amp;template_version=1">your file</a>'
+            ),
         ),
         (
             notify_plain_text_email_markdown,

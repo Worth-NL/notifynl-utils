@@ -1,6 +1,6 @@
 import pytest
 
-from notifications_utils.countries_nl import Postage
+from notifications_utils.countries_nl import Country, Postage
 from notifications_utils.insensitive_dict import InsensitiveDict
 from notifications_utils.recipient_validation.notifynl.postal_address import (
     PostalAddress,
@@ -346,6 +346,18 @@ def test_international_address_with_country_last_line():
 )
 def test_international(address, expected_international):
     assert PostalAddress(address, allow_international_letters=True).international is expected_international
+
+
+def test_address_with_many_countries():
+    lines = ["123 Example Street", "United Kingdom", "United Kingdom", "Italy", "Germany", "France"]
+
+    postal_address = PostalAddress("\n".join(lines), allow_international_letters=True)
+
+    assert postal_address.valid
+    # only the last line is the destination; the other country names are kept as written
+    assert postal_address.normalised_lines == lines
+    assert postal_address.country == Country("FR")
+    assert postal_address.postage == "europe"
 
 
 def test_normalised_lines_for_dutch_address():

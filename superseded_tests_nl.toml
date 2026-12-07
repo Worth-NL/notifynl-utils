@@ -35,6 +35,11 @@ nodeid = "tests/recipient_validation/test_phone_number.py::test_validates_agains
 reason = "Dutch phone number implementation breaks this test"
 
 [[test]]
+nodeid = "tests/recipient_validation/test_postal_address.py::test_address_with_many_countries"
+reason = "NL addresses have at most six lines"
+twin = ["tests_nl/test_nl_postal_address.py::test_address_with_many_countries"]
+
+[[test]]
 nodeid = "tests/recipient_validation/test_postal_address.py::test_as_personalisation"
 reason = "Dutch postal address implementation"
 twin = ["tests_nl/test_nl_postal_address.py::test_as_personalisation"]
@@ -68,6 +73,11 @@ not_applicable = "BFPO (British Forces Post Office) is UK-only; NL ignores it, s
 nodeid = "tests/recipient_validation/test_postal_address.py::test_country"
 reason = "Dutch postal address implementation - NL is now default"
 counterpart = ["tests_nl/test_nl_postal_address.py::test_default_country_is_nl", "tests_nl/test_nl_postal_address.py::test_explicit_country_overrides_default", "tests_nl/test_nl_postal_address.py::test_unknown_explicit_country_returns_default_and_valid"]
+
+[[test]]
+nodeid = "tests/recipient_validation/test_postal_address.py::test_crown_dependencies"
+reason = "Dutch postal address implementation"
+not_applicable = "Domestic UK postage for crown dependencies is UK-only; for NL they are international destinations"
 
 [[test]]
 nodeid = "tests/recipient_validation/test_postal_address.py::test_from_personalisation"
