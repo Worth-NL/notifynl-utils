@@ -39,14 +39,10 @@ class Placeholder:
         else:
             raise ValueError(f"{self} not conditional")
 
-    def get_conditional_body(self, show_conditional, values) -> str:
+    def get_conditional_body(self, show_conditional) -> str:
         # Note: return value is unsanitised/converted
         if self.is_conditional():
-            # NotifyNL: conditional placeholders
-            if str2bool(show_conditional):
-                conditional_value = values.get(self.conditional_text.strip())
-                return conditional_value if conditional_value is not None else self.conditional_text
-            return ""
+            return self.conditional_text if str2bool(show_conditional) else ""
         else:
             raise ValueError(f"{self} not conditional")
 
@@ -149,7 +145,14 @@ class Field:
             return self.format_placeholder(placeholder)
 
         if placeholder.is_conditional():
-            return placeholder.get_conditional_body(replacement, self.values)
+            body = placeholder.get_conditional_body(replacement)
+            # [NOTIFYNL] The text shown may name another value, which is then rendered like any other placeholder.
+            # Text holding ?? is not a name.
+            if body and "??" not in body:
+                value = self.get_replacement(Placeholder(body.strip()))
+                if value is not None:
+                    return value
+            return body
 
         return replacement
 

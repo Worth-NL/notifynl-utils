@@ -170,14 +170,6 @@ reason = "Dutch postal address implementation - now on test_nl_letter_timmings.p
 twin = ["tests_nl/test_nl_letter_timings.py::test_next_previous_working_days_royal_mail_first_class"]
 
 [[test]]
-nodeid = "tests/test_placeholders.py::test_placeholder_gets_conditional_body"
-reason = "Broken by conditional placeholders change"
-
-[[test]]
-nodeid = "tests/test_placeholders.py::test_placeholder_raises_if_getting_conditional_body_on_non_conditional"
-reason = "Broken by conditional placeholders change"
-
-[[test]]
 nodeid = "tests/test_recipient_csv.py::test_accepts_international_addresses_when_allowed"
 reason = "Dutch postal address implementation - now on test_nl_test_recipients.py"
 twin = ["tests_nl/test_nl_recipients_csv.py::test_accepts_international_addresses_when_allowed"]
