@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 103.0.0
+
+* Merged alphagov/notifications-utils up to upstream 135.1.0 (`e3bb69c`, alphagov sync cutoff
+  2026-11-30). Breaking for consumers - see upstream's own 132.2.1-135.1.0 entries below for detail:
+  * `notifications_utils.eventlet` is now `notifications_utils.greenlet`; `*EventletTimeout*` names are now
+    `*RequestHandlingTimeout*`, and the `NOTIFY_EVENTLET_STATS*` settings are now `NOTIFY_GREENLET_STATS*`.
+  * `SerialisedModel.coerce_value_to_type` is a regular method with a new signature.
+  * `template.get_placeholders` returns a tuple of `Placeholder`.
+  * New dependency on `gunicorn[gevent]`.
+  * The shared ruff config uses ruff 0.17.4, which may report new errors.
+* A value shown through a conditional placeholder (`((show??name))`) is now rendered the same way as any other value,
+  including lists and numbers. `Placeholder.get_conditional_body` takes upstream's arguments again.
+
 ## 102.0.6
 
 * Raised dependency floors to clear Trivy findings: pypdf `>=6.21.4` (CVE-2026-119203 to CVE-2026-119209) and

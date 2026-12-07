@@ -5,4 +5,4 @@
 # - `make version-minor` for new features
 # - `make version-patch` for bug fixes
 
-__version__ = "102.0.6"  # ff3cfc19e7d409d4778e654a6b788b2b
+__version__ = "103.0.0"  # 8de7dd5ee55f754b1175c47730d86b6b
