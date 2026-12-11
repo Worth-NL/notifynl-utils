@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 103.0.0
+
+* Merged alphagov/notifications-utils up to upstream 135.1.0 (`e3bb69c`, alphagov sync cutoff
+  2026-11-30). Breaking for consumers - see upstream's own 132.2.1-135.1.0 entries below for detail:
+  * `notifications_utils.eventlet` is now `notifications_utils.greenlet`; `*EventletTimeout*` names are now
+    `*RequestHandlingTimeout*`, and the `NOTIFY_EVENTLET_STATS*` settings are now `NOTIFY_GREENLET_STATS*`.
+  * `SerialisedModel.coerce_value_to_type` is a regular method with a new signature.
+  * `SerialisedModel` raises `TypeError` for a `None` value unless the field is annotated `Any` or `<type> | None`,
+    so check the annotations of your own models.
+  * `template.get_placeholders` returns a tuple of `Placeholder`.
+  * New dependency on `gunicorn[gevent]`.
+  * The shared ruff config uses ruff 0.17.4, which may report new errors.
+* A value shown through a conditional placeholder (`((show??name))`) is now rendered the same way as any other value,
+  including lists and numbers. `Placeholder.get_conditional_body` takes upstream's arguments again.
+* mistune 3.3.4. `markdown.py`'s link patches are ported to its new link parser. Rendering changes only for malformed
+  content: a backslash no longer escapes a space in a link url, lines with a table delimiter row that is not made of
+  dashes are shown as text instead of dropped, and a link that starts inside the unfinished url of an earlier one stays
+  text.
+* Test dependencies: filelock 4.3.2 (a new major, so `requirements_for_test.in` now asks for `~=4.3`),
+  soupsieve 4.1.3 (a new major) and virtualenv 21.15.14.
+
 ## 102.0.6
 
 * Raised dependency floors to clear Trivy findings: pypdf `>=6.21.4` (CVE-2026-119203 to CVE-2026-119209) and
@@ -141,6 +162,67 @@
   confidentiality -- unlike the existing `Signing` client, which only signs (its
   docstring already says it provides no confidentiality: signed values are
   recoverable by anyone via bare base64 decoding, no secret key needed).
+
+## 135.1.0
+
+* Add function `semconv.oneshot_gauge_next_observations_consumer` to generate a callback function that will consume, deduplicate and return the contents of a `deque[Observation]` when called. Intended for use as an `ObservableGauge`'s callback function.
+
+## 135.0.3
+
+* Bumps `ruff` to version `0.17.4` which may introduce new linter errors
+
+## 135.0.2
+
+* Fixes handling of addresses featuring a UK country appearing on a line before the postcode
+
+## 135.0.1
+
+* Removes the temporary `exclude-newer-package` from `uv.toml` added in 134.1.1. Consuming apps are free to specify their own `exclude-newer-package` directive in `uv-overrides.toml` again.
+
+## 135.0.0
+
+* `template.Template` (and subclasses) have a new method `placeholder_is_only_used_conditionally()`
+* `template.Template` (and subclasses) have a new property `placeholder_instances`
+* `template.get_placeholders` now returns `tuple[Placeholder, ...]`, rather than an `InsensitiveSet[str]` (breaking change in theory but isn’t used by any of the apps)
+
+## 134.1.2
+
+* Fix rendering of email addresses with hyphenated domains in text message previews
+
+## 134.1.1
+
+* Temporarily adds an `exclude-newer-package` directive to `uv.toml` to allow a newer version of `certifi`. This will break apps which specify their own `exclude-newer-package` directive in `uv-overrides.toml`. Consuming apps should either:
+  - remove their own `exclude-newer-package` directive
+  - wait until 31 October 2026 and remove the `exclude-newer-package` from this repo’s `uv.toml`
+
+## 134.1.0
+
+* Turn gunicorn eventlet worker subclasses into async-generic mixins in the `gunicorn.greenlet` module, introduce gevent variants under the `gunicorn.gevent` module.
+
+## 134.0.0
+
+* Renames `notifications_utils.eventlet` to `notifications_utils.greenlet`. Therein, renames:
+  * `EventletTimeoutMiddleware` to `RequestHandlingTimeoutMiddleware` and makes it work with gevent
+  * `EventletTimeout` to `RequestHandlingTimeout`
+  * `HardEventletTimeout` to `HardRequestHandlingTimeout`
+  * `SoftEventletTimeout` to `SoftRequestHandlingTimeout`
+* Renames flask config variables:
+  * `NOTIFY_EVENTLET_STATS` to `NOTIFY_GREENLET_STATS`
+  * `NOTIFY_EVENTLET_STATS_VERBOSE_THRESHOLD_SECONDS` to `NOTIFY_GREENLET_STATS_VERBOSE_THRESHOLD_SECONDS`
+
+## 133.1.0
+
+* `NotifyTask` now automatically (re-)applies the same `MessageGroupId` to retries. A `MessageGroupId` argument manually specified to the retry call will still take priority over this value, and `ENABLE_SQS_MESSAGE_GROUP_IDS` will still prevent it from being sent to SQS.
+* When `MessageGroupId` is purged from a task dispatch, we also make sure we purge the `notify_message_group_id` header.
+
+## 133.0.0
+
+* `SerialisedModel` now supports some union types, for example before: `created_by_id: str`, after: `created_by_id: str | None`
+* `SerialisedModel.coerce_value_to_type` is now a regular method, not a class method, and has a different signature – any subclasses will need to change their implementation
+
+## 132.2.1
+
+* Only puts the SMS sender ID on its own line when the message contains right-to-left characters
 
 ## 132.2.0
 

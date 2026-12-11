@@ -35,6 +35,11 @@ nodeid = "tests/recipient_validation/test_phone_number.py::test_validates_agains
 reason = "Dutch phone number implementation breaks this test"
 
 [[test]]
+nodeid = "tests/recipient_validation/test_postal_address.py::test_address_with_many_countries"
+reason = "NL addresses have at most six lines"
+twin = ["tests_nl/test_nl_postal_address.py::test_address_with_many_countries"]
+
+[[test]]
 nodeid = "tests/recipient_validation/test_postal_address.py::test_as_personalisation"
 reason = "Dutch postal address implementation"
 twin = ["tests_nl/test_nl_postal_address.py::test_as_personalisation"]
@@ -68,6 +73,11 @@ not_applicable = "BFPO (British Forces Post Office) is UK-only; NL ignores it, s
 nodeid = "tests/recipient_validation/test_postal_address.py::test_country"
 reason = "Dutch postal address implementation - NL is now default"
 counterpart = ["tests_nl/test_nl_postal_address.py::test_default_country_is_nl", "tests_nl/test_nl_postal_address.py::test_explicit_country_overrides_default", "tests_nl/test_nl_postal_address.py::test_unknown_explicit_country_returns_default_and_valid"]
+
+[[test]]
+nodeid = "tests/recipient_validation/test_postal_address.py::test_crown_dependencies"
+reason = "Dutch postal address implementation - crown dependencies are international destinations for NL"
+counterpart = ["tests_nl/test_nl_postal_address.py::test_crown_dependencies_are_international"]
 
 [[test]]
 nodeid = "tests/recipient_validation/test_postal_address.py::test_from_personalisation"
@@ -158,14 +168,6 @@ twin = ["tests_nl/test_nl_letter_timings.py::test_get_offset_working_day"]
 nodeid = "tests/test_letter_timings.py::test_next_previous_working_days_royal_mail_first_class"
 reason = "Dutch postal address implementation - now on test_nl_letter_timmings.py"
 twin = ["tests_nl/test_nl_letter_timings.py::test_next_previous_working_days_royal_mail_first_class"]
-
-[[test]]
-nodeid = "tests/test_placeholders.py::test_placeholder_gets_conditional_body"
-reason = "Broken by conditional placeholders change"
-
-[[test]]
-nodeid = "tests/test_placeholders.py::test_placeholder_raises_if_getting_conditional_body_on_non_conditional"
-reason = "Broken by conditional placeholders change"
 
 [[test]]
 nodeid = "tests/test_recipient_csv.py::test_accepts_international_addresses_when_allowed"

@@ -126,13 +126,17 @@ def test_without_manifest_nothing_changes(project):
         ('[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"\ncandidates = []', "unknown keys"),
         ('[[test]]\nnodeid = "test_foo.py::test_upstream"', "required strings"),
         (
-            '[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"\n'
-            'twin = ["a_nl.py::b"]\nnot_applicable = "y"',
+            (
+                '[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"\n'
+                'twin = ["a_nl.py::b"]\nnot_applicable = "y"'
+            ),
             "`not_applicable` can't be combined with `twin` or `counterpart`",
         ),
         (
-            '[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"\n'
-            '[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"',
+            (
+                '[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"\n'
+                '[[test]]\nnodeid = "test_foo.py::test_upstream"\nreason = "x"'
+            ),
             "duplicate nodeids",
         ),
     ],

@@ -648,6 +648,38 @@ def test_sms_messages_dont_downgrade_non_sms_if_setting_is_false(mock_sms_encode
     assert mock_sms_encode.called is False
 
 
+def test_sms_prefix_stays_on_same_line_for_left_to_right_text():
+    template_json = {"content": "hello", "template_type": "sms"}
+
+    assert str(SMSMessageTemplate(template_json, prefix="isabel test")) == "isabel test: hello"
+
+    preview = str(SMSPreviewTemplate(template_json, prefix="isabel test", show_recipient=True))
+    assert "isabel test: hello" in preview
+    assert "isabel test:<br>hello" not in preview
+
+
+def test_sms_prefix_is_separated_from_body_so_rtl_text_can_set_its_own_direction():
+    content = "\n".join(
+        [
+            "الثعلب البني السريع يقفز فوق الكلب.",
+            "",
+            "The quick brown fox jumps over the dog.",
+            "",
+            "敏捷的棕色狐狸跳过了狗。",
+            "",
+            "השועל החום המהיר קופץ מעל הכלב.",
+        ]
+    )
+    template_json = {"content": content, "template_type": "sms"}
+
+    assert str(SMSMessageTemplate(template_json, prefix="isabel test")) == f"isabel test:\n{content}"
+
+    preview = str(SMSPreviewTemplate(template_json, prefix="isabel test", show_recipient=True))
+    assert "isabel test:<br>الثعلب البني السريع يقفز فوق الكلب." in preview
+    assert "isabel test: الثعلب" not in preview
+    assert 'dir="auto"' in preview
+
+
 @mock.patch("notifications_utils.template.nl2br")
 def test_sms_preview_adds_newlines(nl2br):
     content = "the\nquick\n\nbrown fox"
@@ -1239,6 +1271,27 @@ def test_character_count_for_unicode_sms_template_with_unicode_prefix(template_c
 
     # Just the complex Chinese character, which counts as 2 characters
     assert template.content_count_without_prefix == 2
+
+
+@pytest.mark.parametrize(
+    "template_class",
+    [
+        SMSMessageTemplate,
+        SMSPreviewTemplate,
+    ],
+)
+def test_character_count_for_sms_template_with_rtl_body_and_prefix(template_class):
+    template = template_class({"content": "مرحبا", "template_type": "sms"}, prefix="GOVUK")
+
+    rendered = str(template)
+    if template_class is SMSPreviewTemplate:
+        assert "GOVUK:<br>مرحبا" in rendered
+    else:
+        assert rendered == "GOVUK:\nمرحبا"
+
+    # 5 for prefix, 2 for colon and newline, 5 for Arabic
+    assert template.content_count == 12
+    assert template.content_count_without_prefix == 5
 
 
 def test_unicode_in_sms_body_preview_template():
