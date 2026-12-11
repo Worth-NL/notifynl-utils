@@ -6,8 +6,8 @@ from itertools import count
 from typing import cast
 
 import mistune
+import mistune._inline.links
 import mistune.helpers
-import mistune.inline_parser
 import mistune.list_parser
 from mistune.plugins.table import table as table_plugin
 
@@ -103,7 +103,7 @@ mistune.list_parser._compile_continue_width = _compile_continue_width
 # suits a url that's actually an embedded HTML tag: this tolerates whitespace while
 # inside a `<...>` tag, and (matching the old mistune-0.8.4 behaviour this content model
 # relies on) passes such hrefs through completely verbatim rather than transforming them.
-def _next_href_char_action(c, level, in_tag, block):
+def _next_href_char_action(c, level, in_tag):
     """Classify one href character: ("invalid"|"stop"|"consume", new_level, new_in_tag)."""
     if c == "\x00":
         return "invalid", level, in_tag
@@ -115,21 +115,21 @@ def _next_href_char_action(c, level, in_tag, block):
     elif c == ">":
         in_tag = False
 
-    if not block:
-        if c == "(":
-            level += 1
-        elif c == ")":
-            if level == 0:
-                return "stop", level, in_tag
-            level -= 1
+    if c == "(":
+        level += 1
+    elif c == ")":
+        if level == 0:
+            return "stop", level, in_tag
+        level -= 1
 
     return "consume", level, in_tag
 
 
-def _parse_link_href(src, start_pos, block=False):
+def _scan_link_href(src, start_pos):
+    """Returns (href, end of href, scanned to). The first two are None if there is no valid href."""
     pos = mistune.helpers._skip_link_start_whitespace(src, start_pos)
     if pos >= len(src):
-        return None, None
+        return None, None, pos
 
     # Note: unlike stock mistune, a leading `<` is NOT treated as CommonMark's
     # angle-bracket href syntax and delegated to `_parse_angle_link_href` - that
@@ -138,40 +138,41 @@ def _parse_link_href(src, start_pos, block=False):
     # `<span class='placeholder'>...</span>`, substituted in before markdown ever
     # parses this content - see the comment on `_next_href_char_action` above).
     # Every href, angle-prefixed or not, goes through that same tolerant loop.
-    if block and src[pos] in mistune.helpers.ASCII_WHITESPACE:
-        return None, None
-
     start = pos
     level = 0
     in_tag = False
     while pos < len(src):
-        if src[pos] == "\\":
-            pos = min(pos + 2, len(src))
+        # Only punctuation can be escaped, so `\ ` doesn't swallow the space that ends an href
+        if src[pos] == "\\" and pos + 1 < len(src) and src[pos + 1] in string.punctuation:
+            pos += 2
             continue
 
-        action, level, in_tag = _next_href_char_action(src[pos], level, in_tag, block)
+        action, level, in_tag = _next_href_char_action(src[pos], level, in_tag)
         if action == "invalid":
-            return None, None
+            return None, None, pos
         if action == "stop":
             break
         pos += 1
 
-    if not block and level != 0:
-        return None, None
-    if pos == start:
-        return None, None
-    return src[start:pos], pos
+    if level != 0 or pos == start:
+        return None, None, pos
+    return src[start:pos], pos, pos
 
 
-def _parse_link(src, pos):
-    href, href_pos = mistune.helpers.parse_link_href(src, pos)
+def _parse_link_with_end(src, pos):
+    """Returns (attrs, next position, scanned to), as `mistune.helpers.parse_link_with_end` does.
+
+    "Scanned to" matters even for a failed link: mistune treats every later `[` before that point as plain text,
+    which stops a run of unclosed links from being scanned to the end of the content once per link.
+    """
+    href, href_pos, scanned_to = _scan_link_href(src, pos)
     if href is None:
-        return None, None
+        return None, None, scanned_to
     title, title_pos = mistune.helpers.parse_link_title(src, cast(int, href_pos), len(src))
     next_pos = cast(int, title_pos or href_pos)
     next_pos = mistune.helpers._skip_ascii_whitespace(src, next_pos)
     if next_pos >= len(src) or src[next_pos] != ")":
-        return None, None
+        return None, None, next_pos
 
     if "<" in href:
         attrs = {"url": href}
@@ -184,11 +185,17 @@ def _parse_link(src, pos):
         attrs = {"url": mistune.helpers.escape_url(href).replace("&", "&amp;")}
     if title:
         attrs["title"] = title
-    return attrs, next_pos + 1
+    return attrs, next_pos + 1, next_pos + 1
 
 
-mistune.helpers.parse_link_href = _parse_link_href
-mistune.inline_parser.parse_link = _parse_link
+def _parse_link_destination(src, pos):
+    attrs, next_pos, _scanned_to = _parse_link_with_end(src, pos)
+    return attrs, next_pos
+
+
+# the inline link parser binds these by name, so patch them where it looks them up
+mistune._inline.links.parse_link_with_end = _parse_link_with_end
+mistune._inline.links.parse_link_destination = _parse_link_destination
 
 
 # mistune 3's core render pipeline strips leading/trailing ASCII whitespace -

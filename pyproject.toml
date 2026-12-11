@@ -23,13 +23,12 @@ dependencies = [
     "itsdangerous>=2.2.0",
     "Jinja2>=3.1.6",
     # Exact-pinned (not >=): markdown.py monkey-patches several of mistune's private
-    # block/inline/helpers internals (letter/email grammar customisation has no public
-    # extension point for it). helpers.parse_link/parse_link_href kept the same shape
-    # through 3.3.3, but 3.3.4 rewrote link parsing entirely (parse_inline_link, no
-    # longer calling helpers.parse_link) - confirmed by testing. Bumping past 3.3.3
-    # requires re-verifying tests/test_markdown.py and the personalisation-placeholder-
-    # in-link-url cases in test_template_types.py against the target version by hand.
-    "mistune==3.3.3",  # CVE-2026-49851/59922/59925/59928 (fixed 3.3.0) + CVE-2026-76098 (fixed 3.3.3)
+    # block/list/inline internals (letter/email grammar customisation has no public
+    # extension point for it), and they move between patch releases. Before bumping,
+    # compare the rendered output of both versions, and check tests/test_markdown.py,
+    # tests_nl/test_nl_markdown.py and the placeholder-in-link-url cases in
+    # test_template_types.py.
+    "mistune==3.3.4",  # CVE-2026-97698/97699 (fixed 3.3.4); earlier ones fixed in 3.3.0 and 3.3.3
     "ordered-set>=4.1.0",
     "phonenumbers>=9.0.9",
     "pypdf>=6.21.4",

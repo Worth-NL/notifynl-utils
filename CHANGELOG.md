@@ -12,6 +12,10 @@
   * The shared ruff config uses ruff 0.17.4, which may report new errors.
 * A value shown through a conditional placeholder (`((show??name))`) is now rendered the same way as any other value,
   including lists and numbers. `Placeholder.get_conditional_body` takes upstream's arguments again.
+* mistune 3.3.4. `markdown.py`'s link patches are ported to its new link parser. Rendering changes only for malformed
+  content: a backslash no longer escapes a space in a link url, lines with a table delimiter row that is not made of
+  dashes are shown as text instead of dropped, and a link that starts inside the unfinished url of an earlier one stays
+  text.
 * Test dependencies: filelock 4.3.2 (a new major, so `requirements_for_test.in` now asks for `~=4.3`),
   soupsieve 4.1.3 (a new major) and virtualenv 21.15.14.
 
