@@ -348,6 +348,18 @@ def test_international(address, expected_international):
     assert PostalAddress(address, allow_international_letters=True).international is expected_international
 
 
+@pytest.mark.parametrize("dependency", ["Guernsey", "Jersey", "Alderney", "Isle of Man"])
+def test_crown_dependencies_are_international(dependency):
+    address = f"Government House\nThe Queen's Road\nGY1 1GH\n{dependency}"
+
+    assert not PostalAddress(address).valid
+
+    postal_address = PostalAddress(address, allow_international_letters=True)
+    assert postal_address.valid
+    assert postal_address.international
+    assert postal_address.postage == "rest-of-world"
+
+
 def test_address_with_many_countries():
     lines = ["123 Example Street", "United Kingdom", "United Kingdom", "Italy", "Germany", "France"]
 

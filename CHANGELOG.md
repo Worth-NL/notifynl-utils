@@ -7,6 +7,8 @@
   * `notifications_utils.eventlet` is now `notifications_utils.greenlet`; `*EventletTimeout*` names are now
     `*RequestHandlingTimeout*`, and the `NOTIFY_EVENTLET_STATS*` settings are now `NOTIFY_GREENLET_STATS*`.
   * `SerialisedModel.coerce_value_to_type` is a regular method with a new signature.
+  * `SerialisedModel` raises `TypeError` for a `None` value unless the field is annotated `Any` or `<type> | None`,
+    so check the annotations of your own models.
   * `template.get_placeholders` returns a tuple of `Placeholder`.
   * New dependency on `gunicorn[gevent]`.
   * The shared ruff config uses ruff 0.17.4, which may report new errors.

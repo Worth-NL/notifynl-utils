@@ -29,6 +29,21 @@ def test_value_shown_by_a_conditional_placeholder_is_unchanged_in_plain_text():
     assert str(Field("((show??name))", values, html="passthrough")) == MARKUP
 
 
+@pytest.mark.parametrize("content, key", [("((show??Name))", "name"), ("((show??first name))", "first_name")])
+def test_conditional_placeholder_matches_the_referenced_name_like_any_other_name(content, key):
+    assert str(Field(content, {"show": "yes", key: "Jo"}, html="escape")) == "Jo"
+
+
+def test_list_shown_by_a_conditional_placeholder_in_an_email():
+    values = {"show": "yes", "name": ["een", "twee"]}
+
+    def render(content):
+        return str(HTMLEmailTemplate({"content": content, "subject": "Onderwerp", "template_type": "email"}, values))
+
+    assert render("((show??name))") == render("((name))")
+    assert render("((show??name))").count("<li") == 2
+
+
 @pytest.mark.parametrize(
     "content, values, expected",
     (

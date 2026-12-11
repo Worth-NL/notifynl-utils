@@ -76,8 +76,8 @@ counterpart = ["tests_nl/test_nl_postal_address.py::test_default_country_is_nl",
 
 [[test]]
 nodeid = "tests/recipient_validation/test_postal_address.py::test_crown_dependencies"
-reason = "Dutch postal address implementation"
-not_applicable = "Domestic UK postage for crown dependencies is UK-only; for NL they are international destinations"
+reason = "Dutch postal address implementation - crown dependencies are international destinations for NL"
+counterpart = ["tests_nl/test_nl_postal_address.py::test_crown_dependencies_are_international"]
 
 [[test]]
 nodeid = "tests/recipient_validation/test_postal_address.py::test_from_personalisation"
